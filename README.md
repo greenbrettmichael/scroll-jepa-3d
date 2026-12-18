@@ -46,9 +46,23 @@ with torch.no_grad():
 
 ## Benchmarks
 
-### 1. Solo Comparison vs. `65.4M` `640k`-Step `DinoVol_ps192` *(No Ensembling)*
+### 1. Solo Head-to-Head vs. 3D EMA-DINOv2 & Official `65.4M` `DinoVol_ps192` *(Zero Ensembling)*
 
-Even at small POC scale (zero `DinoVol` weights), `Scroll-JEPA-3D v2` **beats `65.4M` `640k`-step `DinoVol_ps192` solo on unseen `8.64 µm` `PHerc0009B`** and reaches within `2.9` ROC on `PHerc0814` after just **18.7 minutes** of single-GPU SSL:
+![3D DINO / DinoVol vs Scroll-JEPA-3D v2 Solo Head-to-Head](figures/dinovol_vs_scroll_jepa_solo.png)
+
+#### Controlled 18.6-Min SSL Race *(Exact Same `6.47M` Encoder, Same `128³` 14-Scroll Pool, Same RTX 4080, `eff_bs=8`)*
+Reproducible via [`scripts/benchmark_dino3d_vs_jepa3d.py`](scripts/benchmark_dino3d_vs_jepa3d.py):
+
+| Model (Solo Frozen Encoder) | SSL Budget | Opt Steps (Cubes Seen) | Val Rank `erank(H)` | Frozen 3D Sheet Normal `Q \|cos\|` | Mean Normal Error (↓) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `Random Init` *(untrained)* | `0 min` | `0` | `5.2` | `0.9063` | `21.3°` |
+| `3D EMA-DINOv2 / iBOT` *(Student / Teacher)* | `18.6 min` | `139` (`1,112`) | `7.1` / `5.7` | `0.9024` / `0.8985` | `21.5°` / `22.2°` |
+| **`Scroll-JEPA-3D v2 Small`** *(75% sparse, no EMA)* | **`18.6 min`** | **`750` (`6,000` = `5.4×`)** | **`77.5` (`10.9×`)** | **`0.9641`** | **`13.0°` (`-40%` err!)** |
+| **`Scroll-JEPA-3D v2 Base`** *(`21.6M` enc, `192³`)* | `~5 hr` (1× H200) | `7,344` | `54.7` | `0.9530` | `15.3°` (`signed_cos 0.289`) |
+
+#### Solo Unseen-Scroll Ink Benchmark vs. Official `65.4M` `640k`-Step `DinoVol_ps192` *(Zero Ensembling)*
+
+Even at small POC scale (zero `DinoVol` weights), `Scroll-JEPA-3D v2` **beats `65.4M` `640k`-step `DinoVol_ps192` solo on unseen `8.64 µm` `PHerc0009B`** and reaches within `2.9` ROC on `PHerc0814` after just **18.6 minutes** of single-GPU SSL:
 
 | Model (Solo — No Ensemble) | Params | SSL Compute | `PHerc0009B` (`8.64 µm`, unseen) PR / ROC | `PHerc0814` (`9.36 µm`, unseen) PR / ROC | `PHerc0800_blank` (`>0.50`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
