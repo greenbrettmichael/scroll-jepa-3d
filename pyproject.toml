@@ -1,0 +1,23 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "scroll-jepa-3d"
+version = "0.2.0"
+description = "Fast single-encoder 3D volumetric JEPA self-supervised learning for Herculaneum papyrus CT volumes"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "torch>=2.4",
+    "numpy>=1.26",
+    "scipy>=1.13",
+    "huggingface-hub>=0.25",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/scroll_jepa3d"]
